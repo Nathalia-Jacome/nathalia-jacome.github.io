@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Controle meteorológico: coleta geográfica e telemetria em tempo real — Nathalia Jacome</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#171717',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#F97316',
+        'on-primary-hover': '#171717',
+        'primary-container': '#FFEDD5',
+        'on-primary-container': '#7C2D12',
+        'accent': '#F97316',
+        'accent-text': '#C2410C',
+        'amber-highlight': '#F97316',
+        'surface': '#FAF8F5',
+        'on-surface': '#171717',
+        'on-surface-variant': '#57534E',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#F5F3EF',
+        'outline': '#A8A29E',
+        'outline-variant': '#E7E5E4',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'card-lift': '240ms',
+        'section-reveal': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'section-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'section-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal-section {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-section.animate-fade-up {
+      animation: fadeUp 500ms cubic-bezier(0.2, 0, 0, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-section.animate-fade-up {
+        animation: none;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+
+<meta content="Pipeline em Python e página web que registram pontos geográficos e os enriquecem com dados climáticos da API Open-Meteo." name="description"/>
+<meta content="#FAF8F5" name="theme-color"/>
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<meta content="website" property="og:type"/>
+<meta content="pt_BR" property="og:locale"/>
+<meta content="Controle meteorológico: coleta geográfica e telemetria em tempo real — Nathalia Jacome" property="og:title"/>
+<meta content="Pipeline em Python e página web que registram pontos geográficos e os enriquecem com dados climáticos da API Open-Meteo." property="og:description"/>
+<meta content="https://nathalia-jacome.github.io/projetos/controle-meteorologico.html" property="og:url"/>
+<meta content="https://nathalia-jacome.github.io/assets/img/controle-capa.png" property="og:image"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<style>
+html{scroll-behavior:smooth}
+section[id]{scroll-margin-top:84px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+<div class="min-h-screen flex flex-col bg-surface">
+<!-- Sticky Top Navigation (Identical to Home) -->
+<header class="sticky top-0 z-40 bg-surface border-b border-outline-variant">
+<div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg h-20 flex items-center justify-between gap-gutter-md">
+<a class="font-headline text-title-lg text-on-surface hover:text-primary transition-colors duration-state-change ease-state-change shrink-0" href="../index.html#inicio">
+<span data-design-text-token="title-lg">Nathalia Jacome</span>
+</a>
+<!-- Desktop Navigation -->
+<nav aria-label="Navegação principal" class="hidden lg:flex items-center gap-gutter-lg">
+<a class="font-label text-label-lg text-primary transition-colors duration-state-change ease-state-change" href="../index.html#projetos">
+<span data-design-text-token="label-lg">Projetos</span>
+</a>
+<a class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change" href="../index.html#sobre">
+<span data-design-text-token="label-lg">Sobre</span>
+</a>
+<a class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change" href="../index.html#experiencia">
+<span data-design-text-token="label-lg">Experiência</span>
+</a>
+<a class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change" href="../index.html#ferramentas">
+<span data-design-text-token="label-lg">Ferramentas</span>
+</a>
+<a class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change" href="../index.html#contato">
+<span data-design-text-token="label-lg">Contato</span>
+</a>
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded-md bg-surface-container text-primary border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" data-component-id="button-secondary-sm" data-component-type="button" data-component-variant="secondary-sm" download="NathaliaJacome_CV.pdf" href="../assets/NathaliaJacome_CV.pdf" type="application/pdf">
+<span data-design-text-token="label-lg">Baixar currículo</span>
+</a>
+</nav>
+<!-- Mobile Menu Toggle -->
+<button aria-controls="mobile-menu" aria-expanded="false" aria-label="Abrir menu de navegação" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" id="mobile-menu-toggle" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-lg" id="mobile-menu-icon">menu</span>
+</button>
+</div>
+<!-- Mobile Collapsible Menu -->
+<div class="hidden lg:hidden border-t border-outline-variant bg-surface-container" id="mobile-menu">
+<nav aria-label="Navegação móvel" class="px-gutter-md py-gutter-lg flex flex-col gap-gutter-md">
+<a class="mobile-nav-link font-label text-label-lg text-primary py-gutter-xs" href="../index.html#projetos">
+<span data-design-text-token="label-lg">Projetos</span>
+</a>
+<a class="mobile-nav-link font-label text-label-lg text-on-surface py-gutter-xs hover:text-primary transition-colors duration-state-change" href="../index.html#sobre">
+<span data-design-text-token="label-lg">Sobre</span>
+</a>
+<a class="mobile-nav-link font-label text-label-lg text-on-surface py-gutter-xs hover:text-primary transition-colors duration-state-change" href="../index.html#experiencia">
+<span data-design-text-token="label-lg">Experiência</span>
+</a>
+<a class="mobile-nav-link font-label text-label-lg text-on-surface py-gutter-xs hover:text-primary transition-colors duration-state-change" href="../index.html#ferramentas">
+<span data-design-text-token="label-lg">Ferramentas</span>
+</a>
+<a class="mobile-nav-link font-label text-label-lg text-on-surface py-gutter-xs hover:text-primary transition-colors duration-state-change" href="../index.html#contato">
+<span data-design-text-token="label-lg">Contato</span>
+</a>
+<a class="mobile-nav-link inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded-md bg-surface-container text-primary border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:border-primary" data-component-id="button-secondary-sm" data-component-type="button" data-component-variant="secondary-sm" download="NathaliaJacome_CV.pdf" href="../assets/NathaliaJacome_CV.pdf" type="application/pdf">
+<span data-design-text-token="label-lg">Baixar currículo</span>
+</a>
+</nav>
+</div>
+</header>
+<main class="flex-1 bg-surface">
+<!-- 1. Project Header -->
+<section class="reveal-section py-section-sm md:py-section-lg bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col items-start gap-gutter-lg">
+<a class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:text-primary-hover transition-colors duration-state-change" href="../index.html#projetos">
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">arrow_back</span>
+<span data-design-text-token="label-lg">Voltar aos projetos</span>
+</a>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="typography-label" data-component-type="typography" data-component-variant="label" data-design-text-token="label-md">Projeto · Generation Brasil</span>
+<h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg">Controle meteorológico: coleta geográfica e telemetria em tempo real</h1>
+<p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg">Pipeline em Python e página web que registram pontos geográficos e os enriquecem com condições climáticas da API Open-Meteo.</p>
+<div class="flex flex-wrap items-center gap-gutter-md">
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="https://nathalia-jacome.github.io/controle-meteorologico/" rel="noopener noreferrer" target="_blank">
+<span data-design-text-token="label-lg">Abrir a página de coleta</span>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">open_in_new</span>
+</a>
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-surface-container text-primary border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" href="https://github.com/Nathalia-Jacome/controle-meteorologico" rel="noopener noreferrer" target="_blank">
+<span data-design-text-token="label-lg">Ver no GitHub</span>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">code</span>
+</a>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Python</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Pandas</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Requests</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">API REST</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Google Colab</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">GitHub Pages</span>
+</div>
+</div>
+</section>
+<!-- 2. Large Hero Image -->
+<section class="reveal-section pb-section-sm md:pb-section-lg bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg">
+<figure class="bg-surface-container rounded-lg border border-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+<img alt="Página de coleta e telemetria em funcionamento exibindo mapa e condições climáticas" class="w-full h-auto rounded-md border border-outline-variant" decoding="async" src="../assets/img/controle-capa.webp"/>
+<figcaption class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Página de coleta e telemetria em funcionamento</figcaption>
+</figure>
+</div>
+</section>
+<!-- 3. Objetivo -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-md">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Objetivo</h2>
+<p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+            Demonstrar um fluxo de dados de ponta a ponta (um ETL simplificado): coordenadas geográficas registradas em nuvem são lidas automaticamente em Python e enriquecidas com dados meteorológicos da API pública Open-Meteo.
+          </p>
+</div>
+</section>
+<!-- 4. Como funciona -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Como funciona</h2>
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-gutter-sm">
+<article class="flex-1 h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex items-start">
+<p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">1. Coleta: página web com mapa e GPS</p>
+</article>
+<div aria-hidden="true" class="flex items-center justify-center text-primary shrink-0 py-1 lg:py-0">
+<span class="material-symbols-outlined text-title-lg lg:hidden">arrow_downward</span>
+<span class="material-symbols-outlined text-title-lg hidden lg:inline-block">arrow_forward</span>
+</div>
+<article class="flex-1 h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex items-start">
+<p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">2. Armazenamento: Google Forms e Google Sheets (CSV)</p>
+</article>
+<div aria-hidden="true" class="flex items-center justify-center text-primary shrink-0 py-1 lg:py-0">
+<span class="material-symbols-outlined text-title-lg lg:hidden">arrow_downward</span>
+<span class="material-symbols-outlined text-title-lg hidden lg:inline-block">arrow_forward</span>
+</div>
+<article class="flex-1 h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex items-start">
+<p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">3. Processamento: Python e Pandas no Google Colab</p>
+</article>
+<div aria-hidden="true" class="flex items-center justify-center text-primary shrink-0 py-1 lg:py-0">
+<span class="material-symbols-outlined text-title-lg lg:hidden">arrow_downward</span>
+<span class="material-symbols-outlined text-title-lg hidden lg:inline-block">arrow_forward</span>
+</div>
+<article class="flex-1 h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex items-start">
+<p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">4. Enriquecimento: API Open-Meteo (JSON em tempo real)</p>
+</article>
+</div>
+</div>
+</section>
+<!-- 5. O que a página faz -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-md">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">O que a página faz</h2>
+<ul class="flex flex-col gap-gutter-sm pl-5 list-disc text-on-surface-variant max-w-prose">
+<li class="font-body text-body-md" data-design-text-token="body-md">Define o ponto por busca de cidade, GPS ou clique no mapa</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Mapa interativo, com visualização em modo mapa ou satélite</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Consulta as condições atuais: temperatura, sensação térmica, umidade, vento, rajadas, precipitação e índice UV</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Registra o ponto na planilha e exporta os registros da sessão em CSV</li>
+</ul>
+<p class="font-body text-body-sm text-on-surface-variant max-w-prose" data-design-text-token="body-sm">
+            Interface criada com apoio de IA como camada auxiliar de entrada de dados. O núcleo do projeto é o pipeline em Python.
+          </p>
+</div>
+</section>
+<!-- 6. Pipeline em Python -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-md">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Pipeline em Python</h2>
+<ol class="flex flex-col gap-gutter-sm pl-5 list-decimal text-on-surface-variant max-w-prose">
+<li class="font-body text-body-md" data-design-text-token="body-md">Extração: leitura da planilha do Google Sheets exportada como CSV, direto em um DataFrame com pd.read_csv()</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Transformação e consulta: percorre cada registro com iterrows(), extrai nome e coordenadas e monta os parâmetros da requisição</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Consumo da API: chamada GET ao endpoint da Open-Meteo com requests e leitura da resposta em JSON</li>
+</ol>
+</div>
+</section>
+<!-- 7. Base de entrada -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Base de entrada</h2>
+<div class="bg-surface-container rounded-lg border border-outline-variant shadow-sm overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low">
+<th class="px-gutter-lg py-gutter-md font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Coluna</th>
+<th class="px-gutter-lg py-gutter-md font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Tipo</th>
+<th class="px-gutter-lg py-gutter-md font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Descrição</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Carimbo de data/hora</td>
+<td class="px-gutter-lg py-gutter-md font-label text-label-lg text-primary" data-design-text-token="label-lg">Timestamp</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Data e hora do registro</td>
+</tr>
+<tr>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Nome do local</td>
+<td class="px-gutter-lg py-gutter-md font-label text-label-lg text-primary" data-design-text-token="label-lg">String</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Identificação do ponto</td>
+</tr>
+<tr>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Latitude</td>
+<td class="px-gutter-lg py-gutter-md font-label text-label-lg text-primary" data-design-text-token="label-lg">Float</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Coordenada em graus decimais</td>
+</tr>
+<tr>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Longitude</td>
+<td class="px-gutter-lg py-gutter-md font-label text-label-lg text-primary" data-design-text-token="label-lg">Float</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Coordenada em graus decimais</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- 8. O que pratiquei -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-md">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">O que pratiquei</h2>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Ingestão de dados em nuvem</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Consumo de APIs REST</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Manipulação de DataFrames</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Visão de pipeline de dados</span>
+</div>
+</div>
+</section>
+<!-- 9. Próximos passos -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-md">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Próximos passos</h2>
+<ul class="flex flex-col gap-gutter-sm pl-5 list-disc text-on-surface-variant max-w-prose">
+<li class="font-body text-body-md" data-design-text-token="body-md">Anexar a temperatura e o horário da medição como novas colunas do DataFrame</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Tratamento de erros (try/except) e validação do status_code da API</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Exportar o dataset enriquecido (CSV/Parquet) para análise e dashboard</li>
+</ul>
+</div>
+</section>
+<!-- 10. Galeria -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface" id="galeria">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Galeria</h2>
+<figure class="bg-surface-container rounded-lg border border-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+<img alt="Página completa exibindo ponto de coleta, mapa, condições meteorológicas e registros da sessão" class="w-full h-auto rounded-md border border-outline-variant" decoding="async" loading="lazy" src="../assets/img/controle-pagina-completa.webp"/>
+<figcaption class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Página completa: ponto de coleta, mapa, condições meteorológicas e registros da sessão</figcaption>
+</figure>
+</div>
+</section>
+<!-- 11. Ferramentas & 12. Bottom Actions -->
+<section class="reveal-section py-section-sm md:py-section-lg border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-xl">
+<div class="flex flex-col gap-gutter-md">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Ferramentas</h2>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Python</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Pandas</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Requests</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Google Colab</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Open-Meteo API</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Google Forms</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Google Sheets</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">HTML</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">CSS</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">JavaScript</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">GitHub Pages</span>
+</div>
+</div>
+<div class="flex flex-col gap-gutter-lg border-t border-outline-variant pt-gutter-lg">
+<div class="flex flex-wrap items-center gap-gutter-md">
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="https://nathalia-jacome.github.io/controle-meteorologico/" rel="noopener noreferrer" target="_blank">
+<span data-design-text-token="label-lg">Abrir a página de coleta</span>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">open_in_new</span>
+</a>
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-surface-container text-primary border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" href="https://github.com/Nathalia-Jacome/controle-meteorologico" rel="noopener noreferrer" target="_blank">
+<span data-design-text-token="label-lg">Ver no GitHub</span>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">code</span>
+</a>
+</div>
+<div>
+<a class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:text-primary-hover transition-colors duration-state-change" href="servico-meteorologico.html">
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">arrow_back</span>
+<span data-design-text-token="label-lg">Projeto anterior</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Simple Footer (Identical to Home) -->
+<footer class="border-t border-outline-variant bg-surface py-gutter-lg">
+<div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-center sm:text-left">
+<p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+          © 2026 Nathalia Jacome. Todos os direitos reservados.
+        </p>
+</div>
+</footer>
+</div>
+<script>
+    (function () {
+      var toggle = document.getElementById('mobile-menu-toggle');
+      var menu = document.getElementById('mobile-menu');
+      var icon = document.getElementById('mobile-menu-icon');
+      var navLinks = document.querySelectorAll('.mobile-nav-link');
+
+      if (toggle && menu && icon) {
+        toggle.addEventListener('click', function () {
+          var isOpen = !menu.classList.contains('hidden');
+          menu.classList.toggle('hidden', isOpen);
+          toggle.setAttribute('aria-expanded', String(!isOpen));
+          toggle.setAttribute('aria-label', isOpen ? 'Abrir menu de navegação' : 'Fechar menu de navegação');
+          icon.textContent = isOpen ? 'menu' : 'close';
+        });
+
+        navLinks.forEach(function (link) {
+          link.addEventListener('click', function () {
+            menu.classList.add('hidden');
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.setAttribute('aria-label', 'Abrir menu de navegação');
+            icon.textContent = 'menu';
+          });
+        });
+      }
+
+      var sections = document.querySelectorAll('.reveal-section');
+      if ('IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('animate-fade-up');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1 }
+        );
+        sections.forEach(function (section) {
+          observer.observe(section);
+        });
+      }
+    })();
+  </script>
+</body></html>

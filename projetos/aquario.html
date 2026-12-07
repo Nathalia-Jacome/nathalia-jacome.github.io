@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Auditoria operacional do Aquário Municipal de SP — Nathalia Jacome</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#171717',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#F97316',
+        'on-primary-hover': '#171717',
+        'primary-container': '#FFEDD5',
+        'on-primary-container': '#7C2D12',
+        'accent': '#F97316',
+        'accent-text': '#C2410C',
+        'amber-highlight': '#F97316',
+        'surface': '#FAF8F5',
+        'on-surface': '#171717',
+        'on-surface-variant': '#57534E',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#F5F3EF',
+        'outline': '#A8A29E',
+        'outline-variant': '#E7E5E4',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'card-lift': '240ms',
+        'section-reveal': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'section-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'section-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal-section {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-section.animate-fade-up {
+      animation: fadeUp 500ms cubic-bezier(0.2, 0, 0, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-section.animate-fade-up {
+        animation: none;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+
+<meta content="Dashboard online e análise diagnóstica de quatro bases do Aquário Municipal de São Paulo, feita com Python, Pandas e Plotly." name="description"/>
+<meta content="#FAF8F5" name="theme-color"/>
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<meta content="website" property="og:type"/>
+<meta content="pt_BR" property="og:locale"/>
+<meta content="Auditoria operacional do Aquário Municipal de SP — Nathalia Jacome" property="og:title"/>
+<meta content="Dashboard online e análise diagnóstica de quatro bases do Aquário Municipal de São Paulo, feita com Python, Pandas e Plotly." property="og:description"/>
+<meta content="https://nathalia-jacome.github.io/projetos/aquario.html" property="og:url"/>
+<meta content="https://nathalia-jacome.github.io/assets/img/aquario-capa-anomalias.png" property="og:image"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<style>
+html{scroll-behavior:smooth}
+section[id]{scroll-margin-top:84px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+<div class="min-h-screen flex flex-col bg-surface">
+<!-- Sticky Top Navigation (Identical to Home) -->
+<header class="sticky top-0 z-40 bg-surface border-b border-outline-variant">
+<div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg h-20 flex items-center justify-between gap-gutter-md">
+<a class="font-headline text-title-lg text-on-surface hover:text-primary transition-colors duration-state-change ease-state-change shrink-0" href="../index.html#inicio">
+<span data-design-text-token="title-lg">Nathalia Jacome</span>
+</a>
+<!-- Desktop Navigation -->
+<nav aria-label="Navegação principal" class="hidden lg:flex items-center gap-gutter-lg">
+<a class="font-label text-label-lg text-primary transition-colors duration-state-change ease-state-change" href="../index.html#projetos">
+<span data-design-text-token="label-lg">Projetos</span>
+</a>
+<a class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change" href="../index.html#sobre">
+<span data-design-text-token="label-lg">Sobre</span>
+</a>
+<a class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change" href="../index.html#experiencia">
+<span data-design-text-token="label-lg">Experiência</span>
+</a>
+<a class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change" href="../index.html#ferramentas">
+<span data-design-text-token="label-lg">Ferramentas</span>
+</a>
+<a class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change ease-state-change" href="../index.html#contato">
+<span data-design-text-token="label-lg">Contato</span>
+</a>
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded-md bg-surface-container text-primary border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" data-component-id="button-secondary-sm" data-component-type="button" data-component-variant="secondary-sm" download="NathaliaJacome_CV.pdf" href="../assets/NathaliaJacome_CV.pdf" type="application/pdf">
+<span data-design-text-token="label-lg">Baixar currículo</span>
+</a>
+</nav>
+<!-- Mobile Menu Toggle -->
+<button aria-controls="mobile-menu" aria-expanded="false" aria-label="Abrir menu de navegação" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" id="mobile-menu-toggle" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-lg" id="mobile-menu-icon">menu</span>
+</button>
+</div>
+<!-- Mobile Collapsible Menu -->
+<div class="hidden lg:hidden border-t border-outline-variant bg-surface-container" id="mobile-menu">
+<nav aria-label="Navegação móvel" class="px-gutter-md py-gutter-lg flex flex-col gap-gutter-md">
+<a class="mobile-nav-link font-label text-label-lg text-primary py-gutter-xs" href="../index.html#projetos">
+<span data-design-text-token="label-lg">Projetos</span>
+</a>
+<a class="mobile-nav-link font-label text-label-lg text-on-surface py-gutter-xs hover:text-primary transition-colors duration-state-change" href="../index.html#sobre">
+<span data-design-text-token="label-lg">Sobre</span>
+</a>
+<a class="mobile-nav-link font-label text-label-lg text-on-surface py-gutter-xs hover:text-primary transition-colors duration-state-change" href="../index.html#experiencia">
+<span data-design-text-token="label-lg">Experiência</span>
+</a>
+<a class="mobile-nav-link font-label text-label-lg text-on-surface py-gutter-xs hover:text-primary transition-colors duration-state-change" href="../index.html#ferramentas">
+<span data-design-text-token="label-lg">Ferramentas</span>
+</a>
+<a class="mobile-nav-link font-label text-label-lg text-on-surface py-gutter-xs hover:text-primary transition-colors duration-state-change" href="../index.html#contato">
+<span data-design-text-token="label-lg">Contato</span>
+</a>
+<a class="mobile-nav-link inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded-md bg-surface-container text-primary border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:border-primary" data-component-id="button-secondary-sm" data-component-type="button" data-component-variant="secondary-sm" download="NathaliaJacome_CV.pdf" href="../assets/NathaliaJacome_CV.pdf" type="application/pdf">
+<span data-design-text-token="label-lg">Baixar currículo</span>
+</a>
+</nav>
+</div>
+</header>
+<main class="flex-1 bg-surface">
+<!-- 1. Project Header -->
+<section class="reveal-section py-section-sm md:py-section-lg bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col items-start gap-gutter-lg">
+<a class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:text-primary-hover transition-colors duration-state-change" href="../index.html#projetos">
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">arrow_back</span>
+<span data-design-text-token="label-lg">Voltar aos projetos</span>
+</a>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="typography-label" data-component-type="typography" data-component-variant="label" data-design-text-token="label-md">Projeto · Generation Brasil</span>
+<h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg">Auditoria operacional do Aquário Municipal de SP</h1>
+<p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg">Dashboard online e análise diagnóstica de quatro bases para descobrir por que tubarões e corais adoecem nos fins de semana.</p>
+<div class="flex flex-wrap items-center gap-gutter-md">
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="https://nathalia-jacome.github.io/auditoria-aquario-sp/" rel="noopener noreferrer" target="_blank">
+<span data-design-text-token="label-lg">Ver dashboard online</span>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">open_in_new</span>
+</a>
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-surface-container text-primary border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" href="https://github.com/Nathalia-Jacome/auditoria-aquario-sp" rel="noopener noreferrer" target="_blank">
+<span data-design-text-token="label-lg">Ver no GitHub</span>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">code</span>
+</a>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Python</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Pandas</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Plotly</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">HTML</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">CSS</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">GitHub Pages</span>
+</div>
+</div>
+</section>
+<!-- 2. Large Hero Image -->
+<section class="reveal-section pb-section-sm md:pb-section-lg bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg">
+<figure class="bg-surface-container rounded-lg border border-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+<img alt="Gráfico de volume de anomalias por dia da semana e turno" class="w-full h-auto rounded-md border border-outline-variant" decoding="async" src="../assets/img/aquario-capa-anomalias.png"/>
+<figcaption class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Anomalias por dia da semana e turno</figcaption>
+</figure>
+</div>
+</section>
+<!-- 3. Row of 4 Metric Cards -->
+<section class="reveal-section pb-section-sm md:pb-section-lg bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+<article class="h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
+<span class="font-display text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">4</span>
+<p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">bases de dados</p>
+</article>
+<article class="h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
+<span class="font-display text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">-0,93</span>
+<p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">correlação entre temperatura e oxigênio no tanque dos tubarões</p>
+</article>
+<article class="h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
+<span class="font-display text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">63%</span>
+<p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">das ultrapassagens de limite nos fins de semana</p>
+</article>
+<article class="h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-xs">
+<span class="font-display text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">+0,99</span>
+<p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">correlação entre visitantes e ruído</p>
+</article>
+</div>
+</section>
+<!-- 4. Contexto e problema -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
+<div class="flex flex-col gap-gutter-sm">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Contexto e problema</h2>
+<p class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+              Nos fins de semana, tubarões e corais apresentavam letargia e adoecimento. Três setores apontavam causas diferentes e a diretoria precisava de uma resposta baseada em dados.
+            </p>
+</div>
+<div class="bg-surface-container rounded-lg border border-outline-variant shadow-sm overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low">
+<th class="px-gutter-lg py-gutter-md font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Hipótese</th>
+<th class="px-gutter-lg py-gutter-md font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Setor</th>
+<th class="px-gutter-lg py-gutter-md font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Veredito</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface" data-design-text-token="body-sm">A. Erro de alimentação ou falha de filtragem</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Manutenção</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Rejeitada como causa primária</td>
+</tr>
+<tr>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface" data-design-text-token="body-sm">B. Hipóxia térmica (chillers insuficientes)</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Veterinária</td>
+<td class="px-gutter-lg py-gutter-md font-label text-label-lg text-primary" data-design-text-token="label-lg">Principal causa apontada</td>
+</tr>
+<tr>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface" data-design-text-token="body-sm">C. Poluição sonora dos visitantes</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Operações</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Agravante</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- 5. Dados -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Dados</h2>
+<div class="bg-surface-container rounded-lg border border-outline-variant shadow-sm overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low">
+<th class="px-gutter-lg py-gutter-md font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Arquivo</th>
+<th class="px-gutter-lg py-gutter-md font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Registros</th>
+<th class="px-gutter-lg py-gutter-md font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Conteúdo</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr>
+<td class="px-gutter-lg py-gutter-md font-label text-label-md text-primary" data-design-text-token="label-md">qualidade_agua.csv</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">1.440</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">medições por tanque e turno: temperatura, oxigênio dissolvido, pH, salinidade, amônia, turbidez e filtragem</td>
+</tr>
+<tr>
+<td class="px-gutter-lg py-gutter-md font-label text-label-md text-primary" data-design-text-token="label-md">visitacao_diaria.csv</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">180</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">visitantes, ruído, ração e receita por dia</td>
+</tr>
+<tr>
+<td class="px-gutter-lg py-gutter-md font-label text-label-md text-primary" data-design-text-token="label-md">tanques_recintos.json</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">4</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">cadastro técnico e faixas seguras</td>
+</tr>
+<tr>
+<td class="px-gutter-lg py-gutter-md font-label text-label-md text-primary" data-design-text-token="label-md">ocorrencias_veterinarias.json</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface tabular-nums" data-design-text-token="body-sm">208</td>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">índice de estresse por ocorrência</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Período: 01/01 a 29/06/2026. Dados do estudo de caso do bootcamp.</p>
+</div>
+</section>
+<!-- 6. O que fiz -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-md">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">O que fiz</h2>
+<ul class="flex flex-col gap-gutter-sm pl-5 list-disc text-on-surface-variant max-w-prose">
+<li class="font-body text-body-md" data-design-text-token="body-md">Leitura e junção de bases em CSV e JSON, inclusive JSON aninhado</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Estatística descritiva, correlação, covariância e detecção de outliers</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Auditoria de limites seguros por tanque, parâmetro, turno e dia da semana</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Gráficos interativos em Plotly</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Dashboard web responsivo publicado no GitHub Pages</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Relatório executivo e plano de ação para a diretoria</li>
+</ul>
+</div>
+</section>
+<!-- 7. Principais achados -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Principais achados</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
+<article class="h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm">
+<p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Hipóxia térmica: correlação de -0,93 entre temperatura e oxigênio dissolvido no tanque dos tubarões (-0,79 nos quatro tanques)</p>
+</article>
+<article class="h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm">
+<p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Tanques críticos: Tubarão e Recife; o Recife lidera com 256 alertas de amônia, 80 de temperatura e 78 de oxigênio</p>
+</article>
+<article class="h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm">
+<p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Ruído como agravante: 45 a 54 dB nos dias úteis contra 70 a 83 dB nos fins de semana</p>
+</article>
+<article class="h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm">
+<p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Fins de semana concentram 63% das 860 ultrapassagens de limite, com pico no sábado à tarde</p>
+</article>
+<article class="h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm">
+<p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">pH sem nenhum alerta em nenhum tanque</p>
+</article>
+</div>
+</div>
+</section>
+<!-- 8. Plano de ação recomendado -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Plano de ação recomendado</h2>
+<div class="bg-surface-container rounded-lg border border-outline-variant shadow-sm overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low">
+<th class="px-gutter-lg py-gutter-md font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Medida</th>
+<th class="px-gutter-lg py-gutter-md font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Meta</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Termorregulação e chillers redundantes nos tanques Tubarão e Recife</td>
+<td class="px-gutter-lg py-gutter-md font-label text-label-lg text-primary" data-design-text-token="label-lg">Água abaixo de 25 °C</td>
+</tr>
+<tr>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Atenuação acústica e limite de visitantes por horário nos fins de semana</td>
+<td class="px-gutter-lg py-gutter-md font-label text-label-lg text-primary" data-design-text-token="label-lg">Ruído abaixo de 65 dB</td>
+</tr>
+<tr>
+<td class="px-gutter-lg py-gutter-md font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Aeração automatizada por microbolhas, acionada em 6,8 mg/L</td>
+<td class="px-gutter-lg py-gutter-md font-label text-label-lg text-primary" data-design-text-token="label-lg">Oxigênio sempre acima de 6,5 mg/L</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- 9. Limitações -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-md">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Limitações</h2>
+<ul class="flex flex-col gap-gutter-sm pl-5 list-disc text-on-surface-variant max-w-prose">
+<li class="font-body text-body-md" data-design-text-token="body-md">Correlação não prova causa; a conclusão une os números ao mecanismo físico (água mais quente retém menos oxigênio)</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Ração, amônia, ruído e visitantes variam juntos, o que impede separar totalmente o efeito de cada um</li>
+<li class="font-body text-body-md" data-design-text-token="body-md">Janela de análise de seis meses</li>
+</ul>
+</div>
+</section>
+<!-- 10. Galeria (2x2 Grid) -->
+<section class="reveal-section py-section-sm border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Galeria</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+<figure class="bg-surface-container rounded-lg border border-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+<img alt="Matriz de correlação da qualidade da água no tanque dos tubarões" class="w-full h-auto rounded-md border border-outline-variant" decoding="async" loading="lazy" src="../assets/img/aquario-correlacao.png"/>
+<figcaption class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Correlação dos parâmetros da água (tanque dos tubarões)</figcaption>
+</figure>
+<figure class="bg-surface-container rounded-lg border border-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+<img alt="Gráfico de dispersão de temperatura versus oxigênio dissolvido por tanque" class="w-full h-auto rounded-md border border-outline-variant" decoding="async" loading="lazy" src="../assets/img/aquario-temperatura-oxigenio.png"/>
+<figcaption class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Temperatura x oxigênio por tanque</figcaption>
+</figure>
+<figure class="bg-surface-container rounded-lg border border-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+<img alt="Gráfico de visitantes diários versus nível de ruído ao longo do semestre" class="w-full h-auto rounded-md border border-outline-variant" decoding="async" loading="lazy" src="../assets/img/aquario-visitantes-ruido.png"/>
+<figcaption class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Visitantes x ruído ao longo do semestre</figcaption>
+</figure>
+<figure class="bg-surface-container rounded-lg border border-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+<img alt="Boxplot de distribuição dos níveis de oxigênio dissolvido por tanque" class="w-full h-auto rounded-md border border-outline-variant" decoding="async" loading="lazy" src="../assets/img/aquario-oxigenio-boxplot.png"/>
+<figcaption class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Distribuição do oxigênio por tanque</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<!-- 11. Ferramentas & 12. Credit & 13. Bottom Actions -->
+<section class="reveal-section py-section-sm md:py-section-lg border-t border-outline-variant bg-surface">
+<div class="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-xl">
+<div class="flex flex-col gap-gutter-md">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Ferramentas</h2>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Python</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Pandas</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Plotly</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Google Colab</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">HTML</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">CSS</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">SVG</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Git</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">GitHub</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">GitHub Pages</span>
+</div>
+<p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Apoio de IA generativa no código dos gráficos e do dashboard, revisado e validado por mim.
+            </p>
+</div>
+<p class="font-body text-body-sm text-on-surface-variant border-t border-outline-variant pt-gutter-lg" data-design-text-token="body-sm">
+            Projeto realizado em equipe com Daniel, Yuri e Thais. A análise, o código e o dashboard foram desenvolvidos por Nathalia Jacome.
+          </p>
+<div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm">
+<div class="flex flex-wrap items-center gap-gutter-md">
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="https://nathalia-jacome.github.io/auditoria-aquario-sp/" rel="noopener noreferrer" target="_blank">
+<span data-design-text-token="label-lg">Ver dashboard online</span>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">open_in_new</span>
+</a>
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-surface-container text-primary border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" href="https://github.com/Nathalia-Jacome/auditoria-aquario-sp" rel="noopener noreferrer" target="_blank">
+<span data-design-text-token="label-lg">Ver no GitHub</span>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">code</span>
+</a>
+</div>
+<a class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:text-primary-hover transition-colors duration-state-change" href="servico-meteorologico.html">
+<span data-design-text-token="label-lg">Próximo projeto</span>
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">arrow_forward</span>
+</a>
+</div>
+</div>
+</section>
+</main>
+<!-- Simple Footer (Identical to Home) -->
+<footer class="border-t border-outline-variant bg-surface py-gutter-lg">
+<div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-center sm:text-left">
+<p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+          © 2026 Nathalia Jacome. Todos os direitos reservados.
+        </p>
+</div>
+</footer>
+</div>
+<script>
+    (function () {
+      var toggle = document.getElementById('mobile-menu-toggle');
+      var menu = document.getElementById('mobile-menu');
+      var icon = document.getElementById('mobile-menu-icon');
+      var navLinks = document.querySelectorAll('.mobile-nav-link');
+
+      if (toggle && menu && icon) {
+        toggle.addEventListener('click', function () {
+          var isOpen = !menu.classList.contains('hidden');
+          menu.classList.toggle('hidden', isOpen);
+          toggle.setAttribute('aria-expanded', String(!isOpen));
+          toggle.setAttribute('aria-label', isOpen ? 'Abrir menu de navegação' : 'Fechar menu de navegação');
+          icon.textContent = isOpen ? 'menu' : 'close';
+        });
+
+        navLinks.forEach(function (link) {
+          link.addEventListener('click', function () {
+            menu.classList.add('hidden');
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.setAttribute('aria-label', 'Abrir menu de navegação');
+            icon.textContent = 'menu';
+          });
+        });
+      }
+
+      var sections = document.querySelectorAll('.reveal-section');
+      if ('IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('animate-fade-up');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1 }
+        );
+        sections.forEach(function (section) {
+          observer.observe(section);
+        });
+      }
+    })();
+  </script>
+</body></html>

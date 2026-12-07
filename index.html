@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nathalia Jacome — Ciência da Computação | SAP | Dados</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#171717',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#F97316',
+        'on-primary-hover': '#171717',
+        'primary-container': '#FFEDD5',
+        'on-primary-container': '#7C2D12',
+        'accent': '#F97316',
+        'accent-text': '#C2410C',
+        'amber-highlight': '#F97316',
+        'surface': '#FAF8F5',
+        'on-surface': '#171717',
+        'on-surface-variant': '#57534E',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#F5F3EF',
+        'outline': '#A8A29E',
+        'outline-variant': '#E7E5E4',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'card-lift': '240ms',
+        'section-reveal': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'section-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'section-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal-section {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-section.animate-fade-up {
+      animation: fadeUp 500ms cubic-bezier(0.2, 0, 0, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-section.animate-fade-up {
+        animation: none;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+
+<meta content="Portfólio de Nathalia Jacome: projetos de análise de dados com Python, experiência em desenvolvimento SAP e pesquisa em bioinformática." name="description"/>
+<meta content="#FAF8F5" name="theme-color"/>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<meta content="website" property="og:type"/>
+<meta content="pt_BR" property="og:locale"/>
+<meta content="Nathalia Jacome — Ciência da Computação | SAP | Dados" property="og:title"/>
+<meta content="Portfólio de Nathalia Jacome: projetos de análise de dados com Python, experiência em desenvolvimento SAP e pesquisa em bioinformática." property="og:description"/>
+<meta content="https://nathalia-jacome.github.io/" property="og:url"/>
+<meta content="https://nathalia-jacome.github.io/assets/img/servico-capa-paradoxo-zeros.png" property="og:image"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<style>
+html{scroll-behavior:smooth}
+section[id]{scroll-margin-top:84px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+<div class="min-h-screen flex flex-col bg-surface">
+<!-- 1. Sticky Top Navigation -->
+<header class="sticky top-0 z-40 bg-surface border-b border-outline-variant">
+<div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg h-20 flex items-center justify-between gap-gutter-md">
+<a class="font-headline text-title-lg text-on-surface hover:text-accent-text transition-colors duration-state-change ease-state-change shrink-0" href="#inicio">
+<span data-design-text-token="title-lg">Nathalia Jacome</span>
+</a>
+<!-- Desktop Navigation -->
+<nav aria-label="Navegação principal" class="hidden lg:flex items-center gap-gutter-lg">
+<a class="font-label text-label-lg text-on-surface-variant hover:text-accent-text transition-colors duration-state-change ease-state-change" href="#projetos">
+<span data-design-text-token="label-lg">Projetos</span>
+</a>
+<a class="font-label text-label-lg text-on-surface-variant hover:text-accent-text transition-colors duration-state-change ease-state-change" href="#sobre">
+<span data-design-text-token="label-lg">Sobre</span>
+</a>
+<a class="font-label text-label-lg text-on-surface-variant hover:text-accent-text transition-colors duration-state-change ease-state-change" href="#experiencia">
+<span data-design-text-token="label-lg">Experiência</span>
+</a>
+<a class="font-label text-label-lg text-on-surface-variant hover:text-accent-text transition-colors duration-state-change ease-state-change" href="#ferramentas">
+<span data-design-text-token="label-lg">Ferramentas</span>
+</a>
+<a class="font-label text-label-lg text-on-surface-variant hover:text-accent-text transition-colors duration-state-change ease-state-change" href="#contato">
+<span data-design-text-token="label-lg">Contato</span>
+</a>
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded-md bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:border-accent hover:text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2" data-component-id="button-secondary-sm" data-component-type="button" data-component-variant="secondary-sm" download="NathaliaJacome_CV.pdf" href="assets/NathaliaJacome_CV.pdf" type="application/pdf">
+<span data-design-text-token="label-lg">Baixar currículo</span>
+</a>
+</nav>
+<!-- Mobile Menu Toggle -->
+<button aria-controls="mobile-menu" aria-expanded="false" aria-label="Abrir menu de navegação" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" id="mobile-menu-toggle" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-lg" id="mobile-menu-icon">menu</span>
+</button>
+</div>
+<!-- Mobile Collapsible Menu -->
+<div class="hidden lg:hidden border-t border-outline-variant bg-surface-container" id="mobile-menu">
+<nav aria-label="Navegação móvel" class="px-gutter-md py-gutter-lg flex flex-col gap-gutter-md">
+<a class="mobile-nav-link font-label text-label-lg text-on-surface py-gutter-xs hover:text-accent-text transition-colors duration-state-change" href="#projetos">
+<span data-design-text-token="label-lg">Projetos</span>
+</a>
+<a class="mobile-nav-link font-label text-label-lg text-on-surface py-gutter-xs hover:text-accent-text transition-colors duration-state-change" href="#sobre">
+<span data-design-text-token="label-lg">Sobre</span>
+</a>
+<a class="mobile-nav-link font-label text-label-lg text-on-surface py-gutter-xs hover:text-accent-text transition-colors duration-state-change" href="#experiencia">
+<span data-design-text-token="label-lg">Experiência</span>
+</a>
+<a class="mobile-nav-link font-label text-label-lg text-on-surface py-gutter-xs hover:text-accent-text transition-colors duration-state-change" href="#ferramentas">
+<span data-design-text-token="label-lg">Ferramentas</span>
+</a>
+<a class="mobile-nav-link font-label text-label-lg text-on-surface py-gutter-xs hover:text-accent-text transition-colors duration-state-change" href="#contato">
+<span data-design-text-token="label-lg">Contato</span>
+</a>
+<a class="mobile-nav-link inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded-md bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:border-accent hover:text-on-primary-container" data-component-id="button-secondary-sm" data-component-type="button" data-component-variant="secondary-sm" download="NathaliaJacome_CV.pdf" href="assets/NathaliaJacome_CV.pdf" type="application/pdf">
+<span data-design-text-token="label-lg">Baixar currículo</span>
+</a>
+</nav>
+</div>
+</header>
+<main class="flex-1 bg-surface">
+<!-- 2. Hero Section -->
+<section class="reveal-section py-section-sm md:py-section-lg bg-surface" id="inicio">
+<div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 items-center gap-gutter-xl lg:gap-12">
+<!-- Left Column -->
+<div class="lg:col-span-7 flex flex-col items-start gap-gutter-lg">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="typography-label" data-component-type="typography" data-component-variant="label" data-design-text-token="label-md">Ciência da Computação | Dados | SAP | Bioinformática</span>
+<h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg">Nathalia Jacome</h1>
+<p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg">Estudante de Ciência da Computação, com experiência em desenvolvimento SAP. Concluinte de Farmácia (UFRJ), uso Python em projetos de análise de dados e bioinformática.</p>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-hover hover:text-on-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="#projetos">
+<span data-design-text-token="label-lg">Ver projetos</span>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">arrow_downward</span>
+</a>
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:border-accent hover:text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" href="https://www.linkedin.com/in/nathaliajacomels" rel="noopener noreferrer" target="_blank">
+<span data-design-text-token="label-lg">LinkedIn</span>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">open_in_new</span>
+</a>
+</div>
+</div>
+<!-- Right Column: Professional Portrait -->
+<div class="lg:col-span-5 flex justify-center lg:justify-end">
+<div class="w-full max-w-sm aspect-[4/5] rounded-3xl overflow-hidden border border-outline-variant shadow-sm bg-surface-container">
+<img alt="Retrato de Nathalia Jacome" class="w-full h-full object-cover object-center" decoding="async" src="assets/img/foto-nathalia.jpg"/>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Projetos Section -->
+<section class="reveal-section py-section-sm md:py-section-lg border-t border-outline-variant bg-surface" id="projetos">
+<div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-xl">
+<h2 class="font-headline text-headline-lg text-on-surface" data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg">Projetos</h2>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
+<!-- Project Card 1 -->
+<article class="relative h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm transition-all duration-card-lift ease-card-lift hover:-translate-y-1 hover:shadow-md hover:border-accent flex flex-col justify-between gap-gutter-lg" data-component-id="card-action" data-component-type="card" data-component-variant="action">
+<div class="flex flex-col gap-gutter-md">
+<div class="w-full aspect-video rounded-md overflow-hidden bg-surface-container-low border border-outline-variant">
+<img alt="Gráfico de volume de anomalias por dia da semana e turno do Aquário Municipal de SP" class="w-full h-full object-cover" decoding="async" loading="lazy" src="assets/img/aquario-capa-anomalias.png"/>
+</div>
+<h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Dashboard do Aquário Municipal de SP</h3>
+<ul class="flex flex-col gap-gutter-sm pl-4 list-disc text-on-surface-variant">
+<li class="font-body text-label-md" data-design-text-token="label-md">Dashboard online no GitHub Pages</li>
+<li class="font-body text-label-md" data-design-text-token="label-md">4 bases cruzadas com Python e Pandas</li>
+<li class="font-body text-label-md" data-design-text-token="label-md">Causa apontada: hipóxia térmica (r = −0,93)</li>
+</ul>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="chip-action" data-component-type="chip" data-component-variant="action">
+<span data-design-text-token="label-md">Python</span>
+</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="chip-action" data-component-type="chip" data-component-variant="action">
+<span data-design-text-token="label-md">Pandas</span>
+</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="chip-action" data-component-type="chip" data-component-variant="action">
+<span data-design-text-token="label-md">Dashboard</span>
+</span>
+</div>
+</div>
+<footer class="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-md">
+<a class="after:absolute after:inset-0 inline-flex items-center gap-gutter-xs font-label text-label-lg text-accent-text hover:text-on-primary-container transition-colors duration-state-change" href="projetos/aquario.html">
+<span data-design-text-token="label-lg">Ver projeto</span>
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">arrow_forward</span>
+</a>
+<a class="relative z-10 inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" href="https://github.com/Nathalia-Jacome/auditoria-aquario-sp" rel="noopener noreferrer" target="_blank">
+<span data-design-text-token="label-lg">GitHub</span>
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">open_in_new</span>
+</a>
+</footer>
+</article>
+<!-- Project Card 2 -->
+<article class="relative h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm transition-all duration-card-lift ease-card-lift hover:-translate-y-1 hover:shadow-md hover:border-accent flex flex-col justify-between gap-gutter-lg" data-component-id="card-action" data-component-type="card" data-component-variant="action">
+<div class="flex flex-col gap-gutter-md">
+<div class="w-full aspect-video rounded-md overflow-hidden bg-surface-container-low border border-outline-variant">
+<img alt="Gráfico mostrando que 88,17% das 62 mil leituras registram 0,0 mm de chuva" class="w-full h-full object-cover" decoding="async" loading="lazy" src="assets/img/servico-capa-paradoxo-zeros.png"/>
+</div>
+<h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Serviço Meteorológico: alertas extremos</h3>
+<ul class="flex flex-col gap-gutter-sm pl-4 list-disc text-on-surface-variant">
+<li class="font-body text-label-md" data-design-text-token="label-md">62 mil leituras, 10 mil estações, 15 países</li>
+<li class="font-body text-label-md" data-design-text-token="label-md">Média geral subestima a chuva em 8,4x</li>
+<li class="font-body text-label-md" data-design-text-token="label-md">Semáforo de alertas com percentis P95 e P99</li>
+</ul>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="chip-action" data-component-type="chip" data-component-variant="action">
+<span data-design-text-token="label-md">Python</span>
+</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="chip-action" data-component-type="chip" data-component-variant="action">
+<span data-design-text-token="label-md">Pandas</span>
+</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="chip-action" data-component-type="chip" data-component-variant="action">
+<span data-design-text-token="label-md">Plotly</span>
+</span>
+</div>
+</div>
+<footer class="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-md">
+<a class="after:absolute after:inset-0 inline-flex items-center gap-gutter-xs font-label text-label-lg text-accent-text hover:text-on-primary-container transition-colors duration-state-change" href="projetos/servico-meteorologico.html">
+<span data-design-text-token="label-lg">Ver projeto</span>
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">arrow_forward</span>
+</a>
+<a class="relative z-10 inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" href="https://github.com/Nathalia-Jacome/servico_meteorologico_rede_internacional" rel="noopener noreferrer" target="_blank">
+<span data-design-text-token="label-lg">GitHub</span>
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">open_in_new</span>
+</a>
+</footer>
+</article>
+<!-- Project Card 3 -->
+<article class="relative h-full bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm transition-all duration-card-lift ease-card-lift hover:-translate-y-1 hover:shadow-md hover:border-accent flex flex-col justify-between gap-gutter-lg" data-component-id="card-action" data-component-type="card" data-component-variant="action">
+<div class="flex flex-col gap-gutter-md">
+<div class="w-full aspect-video rounded-md overflow-hidden bg-surface-container-low border border-outline-variant">
+<img alt="Interface web de Monitoramento Meteorológico com mapa interativo e telemetria Open-Meteo" class="w-full h-full object-cover" decoding="async" loading="lazy" src="assets/img/controle-capa.webp"/>
+</div>
+<h3 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Controle meteorológico em tempo real</h3>
+<ul class="flex flex-col gap-gutter-sm pl-4 list-disc text-on-surface-variant">
+<li class="font-body text-label-md" data-design-text-token="label-md">Pipeline em Python com a API Open-Meteo</li>
+<li class="font-body text-label-md" data-design-text-token="label-md">Página com mapa, GPS e exportação em CSV</li>
+<li class="font-body text-label-md" data-design-text-token="label-md">Planilha na nuvem lida direto no Pandas</li>
+</ul>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="chip-action" data-component-type="chip" data-component-variant="action">
+<span data-design-text-token="label-md">Python</span>
+</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="chip-action" data-component-type="chip" data-component-variant="action">
+<span data-design-text-token="label-md">Pandas</span>
+</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-component-id="chip-action" data-component-type="chip" data-component-variant="action">
+<span data-design-text-token="label-md">API</span>
+</span>
+</div>
+</div>
+<footer class="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-md">
+<a class="after:absolute after:inset-0 inline-flex items-center gap-gutter-xs font-label text-label-lg text-accent-text hover:text-on-primary-container transition-colors duration-state-change" href="projetos/controle-meteorologico.html">
+<span data-design-text-token="label-lg">Ver projeto</span>
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">arrow_forward</span>
+</a>
+<a class="relative z-10 inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" href="https://github.com/Nathalia-Jacome/controle-meteorologico" rel="noopener noreferrer" target="_blank">
+<span data-design-text-token="label-lg">GitHub</span>
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">open_in_new</span>
+</a>
+</footer>
+</article>
+</div>
+</div>
+</section>
+<!-- 4. Sobre Section -->
+<section class="reveal-section py-section-sm md:py-section-lg border-t border-outline-variant bg-surface" id="sobre">
+<div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-xl">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Sobre mim</h2>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-12 items-start">
+<div class="lg:col-span-7 flex flex-col gap-gutter-md max-w-prose">
+<p class="font-body text-body-lg text-on-surface-variant text-pretty leading-relaxed" data-design-text-token="body-lg">
+                Sou estudante de Ciência da Computação e concluinte de Farmácia na UFRJ. Trabalhei quase dois anos como desenvolvedora SAP Jr., criando CDS Views, serviços OData e interfaces em Fiori e UI5, e hoje direciono minha carreira para análise de dados.
+              </p>
+<p class="font-body text-body-lg text-on-surface-variant text-pretty leading-relaxed" data-design-text-token="body-lg">
+                Faço o bootcamp de Análise de Dados da Generation Brasil, onde desenvolvi projetos com Python, Pandas e Plotly, e fui pesquisadora de iniciação científica em bioinformática na Fiocruz, com simulações de dinâmica molecular.
+              </p>
+</div>
+<aside class="lg:col-span-5 bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Em resumo</h3>
+<dl class="divide-y divide-outline-variant">
+<div class="py-gutter-sm flex items-baseline justify-between gap-gutter-md">
+<dt class="font-label text-label-lg text-on-surface-variant shrink-0" data-design-text-token="label-lg">Foco</dt>
+<dd class="font-body text-body-sm text-on-surface text-right" data-design-text-token="body-sm">Tecnologia e ciência</dd>
+</div>
+<div class="py-gutter-sm flex items-baseline justify-between gap-gutter-md">
+<dt class="font-label text-label-lg text-on-surface-variant shrink-0" data-design-text-token="label-lg">Interesses</dt>
+<dd class="font-body text-body-sm text-on-surface text-right" data-design-text-token="body-sm">Dados, software, IA e Bioinformática</dd>
+</div>
+<div class="py-gutter-sm flex items-baseline justify-between gap-gutter-md">
+<dt class="font-label text-label-lg text-on-surface-variant shrink-0" data-design-text-token="label-lg">Idiomas</dt>
+<dd class="font-body text-body-sm text-on-surface text-right" data-design-text-token="body-sm">Inglês intermediário</dd>
+</div>
+<div class="pt-gutter-sm flex items-baseline justify-between gap-gutter-md">
+<dt class="font-label text-label-lg text-on-surface-variant shrink-0" data-design-text-token="label-lg">Localização</dt>
+<dd class="font-body text-body-sm text-on-surface text-right" data-design-text-token="body-sm">Santo André, SP</dd>
+</div>
+</dl>
+</aside>
+</div>
+</div>
+</section>
+<!-- 5. Experiência e Formação Section -->
+<section class="reveal-section py-section-sm md:py-section-lg border-t border-outline-variant bg-surface" id="experiencia">
+<div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-12 items-start">
+<!-- Left Column: Experiência -->
+<div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Experiência</h2>
+<ol class="relative border-l border-outline-variant pl-gutter-lg flex flex-col gap-gutter-lg">
+<li class="relative">
+<span aria-hidden="true" class="absolute -left-8 top-1.5 w-3 h-3 rounded-full bg-accent border-2 border-surface"></span>
+<div class="flex flex-col gap-gutter-xs">
+<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Pesquisadora de Iniciação Científica (Bioinformática)</h3>
+<p class="font-label text-label-md text-accent-text" data-design-text-token="label-md">Fiocruz · 08/2026 - 12/2026</p>
+<ul class="flex flex-col gap-gutter-xs pl-4 list-disc text-on-surface-variant pt-gutter-xs">
+<li class="font-body text-body-sm" data-design-text-token="body-sm">Simulações de dinâmica molecular com AMBER e GROMACS</li>
+<li class="font-body text-body-sm" data-design-text-token="body-sm">Análise estatística de trajetórias (RMSD) e comparação entre variantes de M. tuberculosis e BCG</li>
+</ul>
+</div>
+</li>
+<li class="relative">
+<span aria-hidden="true" class="absolute -left-8 top-1.5 w-3 h-3 rounded-full bg-outline border-2 border-surface"></span>
+<div class="flex flex-col gap-gutter-xs">
+<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Desenvolvedora SAP Jr.</h3>
+<p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">brFactory Tecnologia · 10/2024 - 08/2026</p>
+<ul class="flex flex-col gap-gutter-xs pl-4 list-disc text-on-surface-variant pt-gutter-xs">
+<li class="font-body text-body-sm" data-design-text-token="body-sm">CDS Views e serviços OData para modelagem e exposição de dados</li>
+<li class="font-body text-body-sm" data-design-text-token="body-sm">ABAP, Custom Business Objects e interfaces em SAP Fiori e UI5, com deploy no SAP BTP</li>
+</ul>
+</div>
+</li>
+<li class="relative">
+<span aria-hidden="true" class="absolute -left-8 top-1.5 w-3 h-3 rounded-full bg-outline border-2 border-surface"></span>
+<div class="flex flex-col gap-gutter-xs">
+<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Assistente Administrativa</h3>
+<p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Procisa do Brasil · 10/2022 - 02/2023</p>
+<ul class="flex flex-col gap-gutter-xs pl-4 list-disc text-on-surface-variant pt-gutter-xs">
+<li class="font-body text-body-sm" data-design-text-token="body-sm">Organização e integridade de dados em sistemas internos e planilhas</li>
+</ul>
+</div>
+</li>
+</ol>
+</div>
+<!-- Right Column: Formação -->
+<div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Formação</h2>
+<ol class="relative border-l border-outline-variant pl-gutter-lg flex flex-col gap-gutter-lg">
+<li class="relative">
+<span aria-hidden="true" class="absolute -left-8 top-1.5 w-3 h-3 rounded-full bg-accent border-2 border-surface"></span>
+<div class="flex flex-col gap-gutter-xs">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm w-fit" data-design-text-token="label-sm">Curso</span>
+<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Computação em Nuvem (base AWS re/Start)</h3>
+<p class="font-label text-label-md text-accent-text" data-design-text-token="label-md">Escola da Nuvem · 11/2026 - 05/2027 (previsão)</p>
+<p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Linux, redes, segurança, Python e serviços AWS</p>
+</div>
+</li>
+<li class="relative">
+<span aria-hidden="true" class="absolute -left-8 top-1.5 w-3 h-3 rounded-full bg-accent border-2 border-surface"></span>
+<div class="flex flex-col gap-gutter-xs">
+<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Análise de Dados (Bootcamp)</h3>
+<p class="font-label text-label-md text-accent-text" data-design-text-token="label-md">Generation Brasil · 11/2026 - 02/2027 (previsão)</p>
+</div>
+</li>
+<li class="relative">
+<span aria-hidden="true" class="absolute -left-8 top-1.5 w-3 h-3 rounded-full bg-accent border-2 border-surface"></span>
+<div class="flex flex-col gap-gutter-xs">
+<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ciência da Computação</h3>
+<p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Universidade Estácio de Sá · 2024 - 2027 (previsão)</p>
+</div>
+</li>
+<li class="relative">
+<span aria-hidden="true" class="absolute -left-8 top-1.5 w-3 h-3 rounded-full bg-accent border-2 border-surface"></span>
+<div class="flex flex-col gap-gutter-xs">
+<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Farmácia</h3>
+<p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">UFRJ · 2019 - 2026 (conclusão prevista em 12/2026)</p>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</section>
+<!-- 6. Ferramentas Section -->
+<section class="reveal-section py-section-sm md:py-section-lg border-t border-outline-variant bg-surface" id="ferramentas">
+<div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-xl">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Ferramentas</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+<!-- Category: SAP -->
+<div class="bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">SAP</h3>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">ABAP</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">CDS Views</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">OData</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Custom Business Objects</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">SAP Fiori</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">SAP UI5</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">SAP BTP</span>
+</div>
+</div>
+<!-- Category: Dados e Analytics -->
+<div class="bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Dados e Analytics</h3>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Python</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Pandas</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Plotly</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Requests</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">SQL</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Excel</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Google Colab</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Estatística descritiva</span>
+</div>
+</div>
+<!-- Category: Bioinformática -->
+<div class="bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Bioinformática</h3>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">AMBER</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">GROMACS</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Dinâmica molecular</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">RMSD</span>
+</div>
+</div>
+<!-- Category: Desenvolvimento -->
+<div class="bg-surface-container rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+<h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Desenvolvimento</h3>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">JavaScript</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">HTML5</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">CSS3</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Git</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">GitHub</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">GitHub Pages</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. Contato Section -->
+<section class="reveal-section py-section-sm md:py-section-lg border-t border-outline-variant bg-surface" id="contato">
+<div class="max-w-3xl mx-auto px-gutter-md md:px-gutter-lg text-center flex flex-col items-center gap-gutter-lg">
+<div class="flex flex-col items-center gap-gutter-sm">
+<h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Contato</h2>
+<p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              Vamos conversar sobre dados, tecnologia e projetos.
+            </p>
+</div>
+<div class="flex flex-wrap items-center justify-center gap-gutter-md">
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-hover hover:text-on-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="mailto:nathaliajacomels@outlook.com">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">mail</span>
+<span data-design-text-token="label-lg">E-mail</span>
+</a>
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:border-accent hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" href="https://www.linkedin.com/in/nathaliajacomels" rel="noopener noreferrer" target="_blank">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md text-accent">work</span>
+<span data-design-text-token="label-lg">LinkedIn</span>
+</a>
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:border-accent hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" href="https://github.com/Nathalia-Jacome" rel="noopener noreferrer" target="_blank">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md text-accent">code</span>
+<span data-design-text-token="label-lg">GitHub</span>
+</a>
+</div>
+</div>
+</section>
+</main>
+<!-- Simple Footer -->
+<footer class="border-t border-outline-variant bg-surface py-gutter-lg">
+<div class="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-center sm:text-left">
+<p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+          © 2026 Nathalia Jacome. Todos os direitos reservados.
+        </p>
+</div>
+</footer>
+</div>
+<script>
+    (function () {
+      var toggle = document.getElementById('mobile-menu-toggle');
+      var menu = document.getElementById('mobile-menu');
+      var icon = document.getElementById('mobile-menu-icon');
+      var navLinks = document.querySelectorAll('.mobile-nav-link');
+
+      if (toggle && menu && icon) {
+        toggle.addEventListener('click', function () {
+          var isOpen = !menu.classList.contains('hidden');
+          menu.classList.toggle('hidden', isOpen);
+          toggle.setAttribute('aria-expanded', String(!isOpen));
+          toggle.setAttribute('aria-label', isOpen ? 'Abrir menu de navegação' : 'Fechar menu de navegação');
+          icon.textContent = isOpen ? 'menu' : 'close';
+        });
+
+        navLinks.forEach(function (link) {
+          link.addEventListener('click', function () {
+            menu.classList.add('hidden');
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.setAttribute('aria-label', 'Abrir menu de navegação');
+            icon.textContent = 'menu';
+          });
+        });
+      }
+
+      var sections = document.querySelectorAll('.reveal-section');
+      if ('IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('animate-fade-up');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1 }
+        );
+        sections.forEach(function (section) {
+          observer.observe(section);
+        });
+      }
+    })();
+  </script>
+</body></html>
